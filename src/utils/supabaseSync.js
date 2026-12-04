@@ -27,7 +27,7 @@ export async function getSavedProjects(userId) {
   if (userId) {
     try {
       const { data, error } = await supabase
-        .from('saved_projects')
+        .from('mudam_saved_projects')
         .select('*')
         .order('created_at', { ascending: false });
 
@@ -113,7 +113,7 @@ export async function saveProjectToCloud(userId, rawProject) {
     try {
       // Check if project with this title already exists in cloud for this user
       const { data: existingRows } = await supabase
-        .from('saved_projects')
+        .from('mudam_saved_projects')
         .select('id, title')
         .eq('user_id', userId);
 
@@ -139,7 +139,7 @@ export async function saveProjectToCloud(userId, rawProject) {
       };
 
       const { data, error } = await supabase
-        .from('saved_projects')
+        .from('mudam_saved_projects')
         .insert([row])
         .select();
 
@@ -170,7 +170,7 @@ export async function deleteProjectFromCloud(userId, projectId) {
   if (userId && projectId) {
     try {
       await supabase
-        .from('saved_projects')
+        .from('mudam_saved_projects')
         .delete()
         .eq('id', projectId);
     } catch (err) {
@@ -186,7 +186,7 @@ export async function getUserProfileStats(userId) {
   if (userId) {
     try {
       const { data, error } = await supabase
-        .from('profiles')
+        .from('mudam_profiles')
         .select('environmental_points, completed_projects, co2_saved_kg')
         .eq('id', userId)
         .single();
@@ -224,7 +224,7 @@ export async function updateUserProfileStats(userId, { points, completed, co2Sav
   if (userId) {
     try {
       await supabase
-        .from('profiles')
+        .from('mudam_profiles')
         .update({
           environmental_points: points,
           completed_projects: completed,
@@ -266,7 +266,7 @@ export async function syncUserProfileRecord(user, extraMetadata = {}) {
   // Upsert to Supabase profiles table
   try {
     const { data, error } = await supabase
-      .from('profiles')
+      .from('mudam_profiles')
       .upsert({
         id: user.id,
         email: email,
