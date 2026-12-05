@@ -9,8 +9,8 @@
  * - Contextual Project AI Consultation
  */
 
-const SUPABASE_URL = import.meta.env?.VITE_SUPABASE_URL || "https://hbllosyoutuautignyop.supabase.co";
-const SUPABASE_KEY = import.meta.env?.VITE_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhibGxvc3lvdXR1YXV0aWdueW9wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA1MTE3MjQsImV4cCI6MjEwNjA4NzcyNH0.AHVw42xTd38SR_JA0Rtm8zPaa1w4GFzjzLq036vGI1o";
+const SUPABASE_URL = import.meta.env?.VITE_SUPABASE_URL || "https://esifpjjehdnpkhyilctv.supabase.co";
+const SUPABASE_KEY = import.meta.env?.VITE_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVzaWZwamplaGRucGtoeWlsY3R2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDUxNzQ5NDYsImV4cCI6MjA2MDc1MDk0Nn0.xfaLcyAgvZx2yKsNAdf94cuNZQfXPGQcAYb1xiSYI7k";
 
 export const COMMON_MATERIALS = [
   'زجاجات بلاستيكية', 'علب معدنية', 'كرتون', 'ورق', 'قماش قديم',
@@ -190,16 +190,15 @@ export function deriveEngineeringMetrics(project, materialsStr) {
  */
 export function getStoredGeminiApiKey() {
   if (typeof window === 'undefined') return '';
-  return localStorage.getItem('gemini_api_key') || import.meta.env?.VITE_GEMINI_API_KEY || '';
+  // AI keys never live in the browser: everything goes through ذروة العلم's server (mudam-ai).
+  try { localStorage.removeItem('gemini_api_key'); localStorage.removeItem('openrouter_api_key'); } catch { /* ignore */ }
+  return '';
 }
 
-export function setStoredGeminiApiKey(key) {
+export function setStoredGeminiApiKey() {
+  // kept for old callers: a pasted key is no longer stored or used
   if (typeof window === 'undefined') return;
-  if (!key) {
-    localStorage.removeItem('gemini_api_key');
-  } else {
-    localStorage.setItem('gemini_api_key', key.trim());
-  }
+  localStorage.removeItem('gemini_api_key');
 }
 
 /**
@@ -506,7 +505,9 @@ export async function sendChatToGeminiApi({ question, conversationHistory = [], 
 
 export const getOpenRouterKey = () => {
   if (typeof window === 'undefined') return '';
-  return localStorage.getItem('openrouter_api_key') || import.meta.env?.VITE_OPENROUTER_API_KEY || '';
+  // AI keys never live in the browser: everything goes through ذروة العلم's server (mudam-ai).
+  try { localStorage.removeItem('gemini_api_key'); localStorage.removeItem('openrouter_api_key'); } catch { /* ignore */ }
+  return '';
 };
 
 const CLIENT_CHAT_MODELS = [
