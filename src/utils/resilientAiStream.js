@@ -12,7 +12,9 @@ import { getStoredGeminiApiKey, buildAssistantProject, answerSustainabilityKnowl
 
 const getOpenRouterKey = () => {
   if (typeof window === 'undefined') return '';
-  return localStorage.getItem('openrouter_api_key') || import.meta.env?.VITE_OPENROUTER_API_KEY || '';
+  // AI keys never live in the browser: everything goes through ذروة العلم's server (mudam-ai).
+  try { localStorage.removeItem('gemini_api_key'); localStorage.removeItem('openrouter_api_key'); } catch { /* ignore */ }
+  return '';
 };
 
 // High-quota, fast response candidate models for Google Native SSE

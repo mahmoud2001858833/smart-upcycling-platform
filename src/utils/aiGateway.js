@@ -1,13 +1,11 @@
 /**
  * Client for the AI gateway. The OpenRouter key lives ONLY on the server side:
  *  - dev:  Vite middleware at /api/ai   (reads OPENROUTER_API_KEY from .env.local)
- *  - prod: Supabase Edge Function `ai-gateway` (reads the OPENROUTER_API_KEY secret)
+ *  - prod: Edge Function `platform-ai` (route /mudam) on ذروة العلم's main project (its keys, its accounts)
  */
 
 import { supabase } from '../supabaseClient.js';
-
-const SUPABASE_URL = import.meta.env?.VITE_SUPABASE_URL || '';
-const SUPABASE_KEY = import.meta.env?.VITE_SUPABASE_ANON_KEY || '';
+import { SUPABASE_URL, SUPABASE_KEY } from '../supabaseClient.js';
 const CUSTOM_URL = import.meta.env?.VITE_AI_GATEWAY_URL || '';
 
 // null = not probed yet, true/false after the first dev attempt
@@ -92,7 +90,7 @@ export async function callAi(action, payload = {}, { timeoutMs = 150000 } = {}) 
     }
   }
 
-  const url = CUSTOM_URL || (SUPABASE_URL ? `${SUPABASE_URL}/functions/v1/ai-gateway` : '');
+  const url = CUSTOM_URL || (SUPABASE_URL ? `${SUPABASE_URL}/functions/v1/platform-ai/mudam` : '');
   if (!url) throw new Error('بوابة الذكاء الاصطناعي غير مهيأة (VITE_SUPABASE_URL)');
 
   const res = await postJson(url, { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, ...userHeaders }, body, timeoutMs);

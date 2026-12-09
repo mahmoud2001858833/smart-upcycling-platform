@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient';
+import { consumeSsoToken, signInViaAlthrow } from '../lib/althrowAuth.js';
 import { syncUserProfileRecord } from '../utils/supabaseSync.js';
 
 const AuthContext = createContext({
@@ -22,6 +23,8 @@ export const AuthProvider = ({ children }) => {
     // 1. Get initial session
     const initializeAuth = async () => {
       try {
+        // back from www.afaqalilm.com/sso with a one-time token: turn it into a session first
+        await consumeSsoToken(supabase);
         const { data: { session: initialSession }, error } = await supabase.auth.getSession();
         if (error) {
           console.warn('Error fetching session:', error.message);
@@ -60,51 +63,11 @@ export const AuthProvider = ({ children }) => {
     };
   }, []);
 
-  const signUp = async (email, password, metadata = {}) => {
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: metadata
-      }
-    });
-    if (error) throw error;
-    // no confirmation code: when the project has "Confirm email" off, signUp already returns a session;
-    // if it did not, sign in right away so the account is usable immediately
-    let result = data;
-    if (data?.user && !data?.session) {
-      try {
-        const { data: login } = await supabase.auth.signInWithPassword({ email, password });
-        if (login?.session) result = login;
-      } catch { /* email confirmation is still enforced by the project settings */ }
-    }
-    if (result?.user) {
-      await syncUserProfileRecord(result.user, metadata);
-    }
-    return result;
-  };
-
-  const signIn = async (email, password) => {
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password
-    });
-    if (error) throw error;
-    if (data?.user) {
-      await syncUserProfileRecord(data.user);
-    }
-    return data;
-  };
-
-  const signInWithGoogle = async () => {
-    const redirectUrl = window.location.origin + window.location.pathname;
-    const { data, error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: redirectUrl, queryParams: { prompt: 'select_account' } }
-    });
-    if (error) throw error; // the browser is redirected to Google on success
-    return data;
-  };
+  // Accounts are ذروة العلم's: signing in, signing up, Google and password resets all happen on
+  // afaqalilm.com, which returns the visitor here signed in (one login for every platform).
+  const signIn = async () => signInViaAlthrow();
+  const signUp = signIn;
+  const signInWithGoogle = signIn;
 
   const signOut = async () => {
     try {
@@ -116,13 +79,7 @@ export const AuthProvider = ({ children }) => {
     setSession(null);
   };
 
-  const resetPassword = async (email) => {
-    const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin
-    });
-    if (error) throw error;
-    return data;
-  };
+  const resetPassword = signIn;
 
   return (
     <AuthContext.Provider value={{ 
