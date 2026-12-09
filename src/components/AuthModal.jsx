@@ -3,9 +3,9 @@ import { X, LogIn, Recycle } from 'lucide-react';
 import { signInViaAlthrow } from '../lib/althrowAuth.js';
 
 /**
- * مُدام is part of ذروة العلم: there is one account for althrow.com and all its platforms.
- * Signing in (or creating an account) happens on althrow.com, which sends the visitor straight
- * back here signed in. On *.althrow.com the session is shared, so most people never see this.
+ * مُدام is part of ذروة العلم: there is one account for afaqalilm.com and all its platforms.
+ * Signing in (or creating an account) happens on afaqalilm.com, which sends the visitor straight
+ * back here signed in. On *.afaqalilm.com the session is shared, so most people never see this.
  */
 export default function AuthModal({ isOpen, onClose }) {
   useEffect(() => {

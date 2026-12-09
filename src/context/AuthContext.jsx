@@ -23,7 +23,7 @@ export const AuthProvider = ({ children }) => {
     // 1. Get initial session
     const initializeAuth = async () => {
       try {
-        // back from althrow.com/sso with a one-time token: turn it into a session first
+        // back from www.afaqalilm.com/sso with a one-time token: turn it into a session first
         await consumeSsoToken(supabase);
         const { data: { session: initialSession }, error } = await supabase.auth.getSession();
         if (error) {
@@ -64,7 +64,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   // Accounts are ذروة العلم's: signing in, signing up, Google and password resets all happen on
-  // althrow.com, which returns the visitor here signed in (one login for every platform).
+  // afaqalilm.com, which returns the visitor here signed in (one login for every platform).
   const signIn = async () => signInViaAlthrow();
   const signUp = signIn;
   const signInWithGoogle = signIn;

@@ -1,25 +1,25 @@
 /**
- * One login across althrow.com and its platforms (future / mudam / khuta / bayan .althrow.com).
+ * One login across afaqalilm.com and its platforms (future / mudam / khuta / bayan .afaqalilm.com).
  *
  * This file is copied as-is into each platform's repo (keep it dependency-free; this is the plain-JS build of the reference copy); the copy in the
  * main repo (src/integrations/supabase/althrowAuth.ts) is the reference version.
  *
- * - althrowCookieStorage(): auth storage for supabase-js. On *.althrow.com the session lives in a
- *   cookie on .althrow.com (split into chunks, a session is larger than one cookie), so signing in
+ * - althrowCookieStorage(): auth storage for supabase-js. On *.afaqalilm.com the session lives in a
+ *   cookie on .afaqalilm.com (split into chunks, a session is larger than one cookie), so signing in
  *   on any of the sites signs you in on all of them, and signing out signs you out of all of them.
  *   Anywhere else (localhost, Vercel previews) it is plain localStorage.
- * - signInViaAlthrow(): sends the visitor to althrow.com/sso, which signs them in (if needed) and
+ * - signInViaAlthrow(): sends the visitor to www.afaqalilm.com/sso, which signs them in (if needed) and
  *   returns them with a one-time token; consumeSsoToken() turns that token into a session. That
  *   round trip is what makes previews and localhost work, where the cookie cannot be shared.
  */
 
-const ALTHROW_MAIN_SITE = "https://althrow.com";
-const COOKIE_DOMAIN = ".althrow.com";
+const ALTHROW_MAIN_SITE = "https://www.afaqalilm.com";
+const COOKIE_DOMAIN = ".afaqalilm.com";
 const CHUNK = 3e3;
 const MAX_CHUNKS = 8;
 const MAX_AGE = 400 * 24 * 60 * 60;
 function isAlthrowHost(host = typeof location !== "undefined" ? location.hostname : "") {
-  return host === "althrow.com" || host.endsWith(".althrow.com");
+  return host === "afaqalilm.com" || host.endsWith(".afaqalilm.com");
 }
 function readCookie(name) {
   const prefix = `${name}=`;
