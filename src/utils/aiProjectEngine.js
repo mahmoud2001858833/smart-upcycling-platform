@@ -9,8 +9,8 @@
  * - Contextual Project AI Consultation
  */
 
-const SUPABASE_URL = import.meta.env?.VITE_SUPABASE_URL || "https://hbllosyoutuautignyop.supabase.co";
-const SUPABASE_KEY = import.meta.env?.VITE_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhibGxvc3lvdXR1YXV0aWdueW9wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA1MTE3MjQsImV4cCI6MjEwNjA4NzcyNH0.AHVw42xTd38SR_JA0Rtm8zPaa1w4GFzjzLq036vGI1o";
+// project advisor + project image run on آفاق العلم's AI functions (its keys)
+import { AFAQ_SUPABASE_URL as SUPABASE_URL, AFAQ_ANON_KEY as SUPABASE_KEY } from '../lib/afaqAi.js';
 
 export const COMMON_MATERIALS = [
   'زجاجات بلاستيكية', 'علب معدنية', 'كرتون', 'ورق', 'قماش قديم',
@@ -189,17 +189,16 @@ export function deriveEngineeringMetrics(project, materialsStr) {
  * User Gemini API Key helpers
  */
 export function getStoredGeminiApiKey() {
+  // AI keys never live in the browser any more: everything goes through آفاق العلم's server.
   if (typeof window === 'undefined') return '';
-  return localStorage.getItem('gemini_api_key') || import.meta.env?.VITE_GEMINI_API_KEY || '';
+  try { localStorage.removeItem('gemini_api_key'); localStorage.removeItem('openrouter_api_key'); } catch { /* ignore */ }
+  return '';
 }
 
-export function setStoredGeminiApiKey(key) {
+export function setStoredGeminiApiKey() {
+  // kept for old callers: a pasted key is no longer stored or used
   if (typeof window === 'undefined') return;
-  if (!key) {
-    localStorage.removeItem('gemini_api_key');
-  } else {
-    localStorage.setItem('gemini_api_key', key.trim());
-  }
+  localStorage.removeItem('gemini_api_key');
 }
 
 /**
@@ -504,10 +503,7 @@ export async function sendChatToGeminiApi({ question, conversationHistory = [], 
   return result.candidates?.[0]?.content?.parts?.[0]?.text || '';
 }
 
-export const getOpenRouterKey = () => {
-  if (typeof window === 'undefined') return '';
-  return localStorage.getItem('openrouter_api_key') || import.meta.env?.VITE_OPENROUTER_API_KEY || '';
-};
+export const getOpenRouterKey = () => '';
 
 const CLIENT_CHAT_MODELS = [
   'google/gemini-2.5-flash',

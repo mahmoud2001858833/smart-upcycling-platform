@@ -1,13 +1,12 @@
 /**
  * Client for the AI gateway. The OpenRouter key lives ONLY on the server side:
  *  - dev:  Vite middleware at /api/ai   (reads OPENROUTER_API_KEY from .env.local)
- *  - prod: Supabase Edge Function `ai-gateway` (reads the OPENROUTER_API_KEY secret)
+ *  - prod: آفاق العلم's AI (Edge Function platform-ai, route /mudam, on its main project and its keys)
  */
 
 import { supabase } from '../supabaseClient.js';
+import { AFAQ_ANON_KEY, AFAQ_MUDAM_GATEWAY } from '../lib/afaqAi.js';
 
-const SUPABASE_URL = import.meta.env?.VITE_SUPABASE_URL || '';
-const SUPABASE_KEY = import.meta.env?.VITE_SUPABASE_ANON_KEY || '';
 const CUSTOM_URL = import.meta.env?.VITE_AI_GATEWAY_URL || '';
 
 // null = not probed yet, true/false after the first dev attempt
@@ -92,10 +91,9 @@ export async function callAi(action, payload = {}, { timeoutMs = 150000 } = {}) 
     }
   }
 
-  const url = CUSTOM_URL || (SUPABASE_URL ? `${SUPABASE_URL}/functions/v1/ai-gateway` : '');
-  if (!url) throw new Error('بوابة الذكاء الاصطناعي غير مهيأة (VITE_SUPABASE_URL)');
-
-  const res = await postJson(url, { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, ...userHeaders }, body, timeoutMs);
+  // x-user-token is this site's own sign-in token; آفاق العلم checks it with مُدام's auth server
+  const url = CUSTOM_URL || AFAQ_MUDAM_GATEWAY;
+  const res = await postJson(url, { apikey: AFAQ_ANON_KEY, Authorization: `Bearer ${AFAQ_ANON_KEY}`, ...userHeaders }, body, timeoutMs);
   let data = null;
   try { data = await res.json(); } catch { /* handled below */ }
   if (!res.ok) {

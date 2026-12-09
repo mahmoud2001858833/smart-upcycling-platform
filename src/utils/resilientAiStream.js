@@ -10,10 +10,8 @@
 import { callAi } from './aiGateway.js';
 import { getStoredGeminiApiKey, buildAssistantProject, answerSustainabilityKnowledge, AI_UNAVAILABLE_MESSAGE } from './aiProjectEngine.js';
 
-const getOpenRouterKey = () => {
-  if (typeof window === 'undefined') return '';
-  return localStorage.getItem('openrouter_api_key') || import.meta.env?.VITE_OPENROUTER_API_KEY || '';
-};
+// AI keys never live in the browser: آفاق العلم's server answers instead.
+const getOpenRouterKey = () => '';
 
 // High-quota, fast response candidate models for Google Native SSE
 const CANDIDATE_GEMINI_MODELS = [
