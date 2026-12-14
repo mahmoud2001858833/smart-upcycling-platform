@@ -3,7 +3,7 @@
  * Enables offline viewing of saved projects, step guides, and static assets.
  */
 
-const CACHE_NAME = 'mudam-pwa-v1';
+const CACHE_NAME = 'mudam-pwa-v2';
 
 const STATIC_ASSETS = [
   '/',

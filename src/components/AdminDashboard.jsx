@@ -202,11 +202,12 @@ export default function AdminDashboard() {
     });
   }, [featuredCat, featuredSearch]);
 
-  if (error && !data) return <div className="adm-wrap"><p className="adm-error" data-testid="admin-error">{error}</p></div>;
-  if (!data) return <div className="adm-wrap"><p>جاري تحميل لوحة التحكم…</p></div>;
-
-  const { platform, totals, runway, credit, stats } = data;
-  const s7 = stats.last7d;
+  const platform = data?.platform;
+  const totals = data?.totals;
+  const runway = data?.runway;
+  const credit = data?.credit;
+  const stats = data?.stats;
+  const s7 = stats?.last7d;
   const displayedProjectsTotal = Math.max(PRODUCED_PROJECTS_TOTAL, Number(totals?.projects) || 0);
   const estimatedCo2Tonnes = ((displayedProjectsTotal * 5.56) / 1000).toFixed(2);
   const estimatedWasteKg = Math.round(displayedProjectsTotal * 1.3);
@@ -217,7 +218,10 @@ export default function AdminDashboard() {
       <div className="adm-head">
         <div>
           <h2>لوحة التحكم</h2>
-          <p className="adm-muted">تظهر لحسابك فقط • تتحدث كل دقيقة • التخزين: {platform.storage === 'supabase' ? 'قاعدة البيانات' : 'ذاكرة مؤقتة (تُمسح عند إعادة التشغيل)'}</p>
+          <p className="adm-muted">
+            تظهر لحسابك فقط • تتحدث كل دقيقة
+            {platform ? ` • التخزين: ${platform.storage === 'supabase' ? 'قاعدة البيانات' : 'ذاكرة مؤقتة (تُمسح عند إعادة التشغيل)'}` : ''}
+          </p>
         </div>
         <div className="adm-head-actions">
           <div className="adm-tabs" role="tablist" aria-label="أقسام لوحة التحكم">
@@ -250,7 +254,14 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {section === 'overview' && (
+      {section === 'overview' && error && !data && (
+        <p className="adm-error" data-testid="admin-error">{error}</p>
+      )}
+      {section === 'overview' && !data && !error && (
+        <p>جاري تحميل إحصاءات لوحة التحكم…</p>
+      )}
+
+      {section === 'overview' && data && (
         <>
           <div className="adm-grid">
             <Stat
